@@ -33,7 +33,7 @@ const UNIT1 = 'unit1/';
 // Address format: view.html#files/Name.pdf, #teacher/Name.pdf or #unit1/l11/Name.pdf, with an optional ~page at the end.
 // Only files on this site can be opened.
 const m = decodeURIComponent(location.hash.slice(1)).match(/^((?:files|teacher|unit1|unit1\/l1[123]|unit1\/l11\/third-party)\/)([\w.&'-]+\.pdf)(?:~(\d+))?$/);
-const SLIDES = {'1.1': 'l11/Unit-1.1---Introduction-to-Budgeting.pptx', '1.2': 'l12/Unit-1.2---Needs-vs.-Wants.pptx', '1.3': 'l13/Unit-1.3---Saving-with-Purpose.pptx'};
+const SLIDES = {'1.1': 'l11/Unit-1.1---Introduction-to-Budgeting.pptx', '1.2': 'l12/Unit-1.2---Needs-vs.-Wants.pptx'};
 function fail(url) {
   $('msg').hidden = false; $('msg').textContent = 'This file could not be opened here. ';
   if (url) { const a = document.createElement('a'); a.href = url; a.textContent = 'Download it instead.'; $('msg').append(a); }
