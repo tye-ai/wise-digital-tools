@@ -42,6 +42,7 @@ function describe(name) {
   let k;
   if ((k = name.match(/^Slides-Lesson-(\d\.\d)/))) return [`Lesson ${k[1]} slides`, 'Download gives you the PowerPoint, with the speaker notes.'];
   if ((k = name.match(/Facilitator-Guide-+Unit-(\d)/))) return [`Unit ${k[1]} lesson plans`, 'The facilitator guide for the whole unit.'];
+  if ((k = name.match(/^Unit-(\d)-Assessment\.pdf$/))) return [`Unit ${k[1]} assessment`, 'Type your answers, then press Download to keep a copy. Or print it.'];
   if (/Answer-Key/.test(name)) return [`Unit ${name.match(/Unit-(\d)/)[1]} answer key`, 'Teachers only.'];
   const l = name.match(/\d\.\d/);
   const t = name.replace(/\.pdf$/, '').replace(/^(Unit|Lesson)-\d\.\d-/, '').replace(/-\d\.\d$/, '').replace(/-Complete$|-24$/, '').replace(/-+/g, ' ');
