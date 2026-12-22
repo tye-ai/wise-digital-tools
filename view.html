@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>WISE file viewer</title><link rel="icon" type="image/png" href="img/brand/favicon.png"><link rel="apple-touch-icon" href="img/brand/touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,800&family=Montserrat:wght@500;700&display=swap">
+<link rel="stylesheet" href="pdfjs/pdf_viewer.css">
+<style>
+:root{color-scheme:light;--n:#071d44}*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;font:500 16px/1.4 Montserrat,system-ui,sans-serif;color:var(--n);background:#dfe5ef}
+header{background:var(--n);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:12px 20px;z-index:2}
+h1{font:italic 800 28px/1 'Barlow Condensed','Arial Narrow',sans-serif;text-transform:uppercase;margin:0;flex:1 1 260px;min-width:0}
+h1 small{display:block;font:500 14px/1.3 Montserrat,system-ui,sans-serif;text-transform:none;color:#bff6f9;margin-top:4px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button{font:700 15px/1 Montserrat,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;cursor:pointer;border:2px solid #fff;background:transparent;color:#fff}
+.home{display:inline-flex;align-items:center;font:700 15px/1 Montserrat,system-ui,sans-serif;min-height:44px;padding:0 16px;border:2px solid #fff;border-radius:6px;color:#fff;text-decoration:none}.home:focus-visible{outline:3px solid #00d6df;outline-offset:2px}button.go{background:#78ff22;border-color:#78ff22;color:var(--n)}button.z{width:44px;padding:0;font-size:22px}
+button:focus-visible{outline:3px solid #00d6df;outline-offset:2px}button:disabled{opacity:.55;cursor:default}
+main{position:relative;flex:1;min-height:0}#box{position:absolute;inset:0;overflow:auto}
+.pdfViewer{padding:16px 0 40px}.pdfViewer .page{border:0;margin:0 auto 16px;box-shadow:0 2px 10px #071d4433}
+#msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;font-size:18px}#msg[hidden]{display:none}#msg a{color:var(--n);font-weight:700}
+#print{display:none}
+@media(max-width:640px){header{padding:10px 12px}h1{font-size:23px;flex-basis:100%}button.z{display:none}.bar{gap:6px}.home,.bar button{padding:0 12px;font-size:14px}}
+@media print{html,body{height:auto;background:#fff;display:block}header,main{display:none}#print{display:block}#print img{display:block;width:100%;break-after:page;break-inside:avoid}#print img:last-child{break-after:auto}}
+</style></head><body>
+<header><h1><span id="t">Opening file</span><small id="s"></small></h1>
+<div class="bar"><a class="home" href="https://teachers.beacwise.com/home">WISE home</a><button class="z" id="out" aria-label="Zoom out">−</button><button class="z" id="in" aria-label="Zoom in">+</button><button id="pr" disabled>Print</button><button class="go" id="dl">Download</button></div></header>
+<main><div id="box" tabindex="0"><div class="pdfViewer"></div></div><div id="msg" role="status">Opening the file…</div></main><div id="print"></div>
+<script type="module">
+import * as pdfjsLib from './pdfjs/pdf.min.mjs';
+globalThis.pdfjsLib = pdfjsLib;
+const {EventBus, PDFViewer, PDFLinkService} = await import('./pdfjs/pdf_viewer.mjs');
+pdfjsLib.GlobalWorkerOptions.workerSrc = './pdfjs/pdf.worker.min.mjs';
+const $ = id => document.getElementById(id);
+const UNIT1 = 'unit1/';
+// Address format: view.html#files/Name.pdf, #teacher/Name.pdf or #unit1/l11/Name.pdf, with an optional ~page at the end.
+// Only files on this site can be opened.
+const m = decodeURIComponent(location.hash.slice(1)).match(/^((?:files|teacher|unit1|unit1\/l1[123]|unit1\/l11\/third-party)\/)([\w.&'-]+\.pdf)(?:~(\d+))?$/);
+const SLIDES = {'1.1': 'l11/Unit-1.1---Introduction-to-Budgeting.pptx', '1.2': 'l12/Unit-1.2---Needs-vs.-Wants.pptx', '1.3': 'l13/Unit-1.3---Saving-with-Purpose.pptx'};
+function fail(url) {
+  $('msg').hidden = false; $('msg').textContent = 'This file could not be opened here. ';
+  if (url) { const a = document.createElement('a'); a.href = url; a.textContent = 'Download it instead.'; $('msg').append(a); }
+}
+function describe(name) {
+  let k;
+  if ((k = name.match(/^Slides-Lesson-(\d\.\d)/))) return [`Lesson ${k[1]} slides`, 'Download gives you the PowerPoint, with the speaker notes.'];
+  if ((k = name.match(/Facilitator-Guide-+Unit-(\d)/))) return [`Unit ${k[1]} lesson plans`, 'The facilitator guide for the whole unit.'];
+  if (/Answer-Key/.test(name)) return [`Unit ${name.match(/Unit-(\d)/)[1]} answer key`, 'Teachers only.'];
+  const l = name.match(/\d\.\d/);
+  const t = name.replace(/\.pdf$/, '').replace(/^(Unit|Lesson)-\d\.\d-/, '').replace(/-\d\.\d$/, '').replace(/-Complete$|-24$/, '').replace(/-+/g, ' ');
+  return [t, l ? `Lesson ${l[0]}` : ''];
+}
+addEventListener('hashchange', () => location.reload());
+if (!m) { $('t').textContent = 'File not found'; $('dl').hidden = $('pr').hidden = true; fail(); }
+else {
+  const [, folder, name, page] = m;
+  const url = folder.startsWith('unit1') ? UNIT1 + folder.slice(6) + name : folder + name;
+  const deck = name.match(/^Slides-Lesson-(\d\.\d)/);
+  const [title, sub] = describe(name);
+  $('t').textContent = title; $('s').textContent = sub; document.title = title + ' | WISE';
+  const eventBus = new EventBus(), linkService = new PDFLinkService({eventBus, externalLinkTarget: 2});
+  const viewer = new PDFViewer({container: $('box'), eventBus, linkService, annotationEditorMode: -1});
+  linkService.setViewer(viewer);
+  eventBus.on('pagesinit', () => {
+    viewer.currentScaleValue = 'page-width';
+    if (viewer.currentScale > 1.35 && !deck) viewer.currentScale = 1.35;
+    if (page) viewer.currentPageNumber = Math.min(+page, viewer.pagesCount);
+    $('msg').hidden = true; $('pr').disabled = false;
+  });
+  $('in').onclick = () => viewer.increaseScale(); $('out').onclick = () => viewer.decreaseScale();
+  let pdf;
+  const save = (href, file) => { const a = document.createElement('a'); a.href = href; a.download = file; document.body.append(a); a.click(); a.remove(); };
+  $('dl').onclick = async () => {
+    if (deck) return save(SLIDES[deck[1]] ? UNIT1 + SLIDES[deck[1]] : url.replace(/pdf$/, 'pptx'), name.replace(/pdf$/, 'pptx'));
+    if (!pdf) return save(url, name);
+    // Anything typed into the sheet is kept in the downloaded copy.
+    const data = pdf.annotationStorage.size ? await pdf.saveDocument() : await pdf.getData();
+    const u = URL.createObjectURL(new Blob([data], {type: 'application/pdf'}));
+    save(u, name); setTimeout(() => URL.revokeObjectURL(u), 60000);
+  };
+  $('pr').onclick = async () => {
+    const b = $('pr'), out = $('print'); b.disabled = true; out.replaceChildren();
+    try {
+      const first = (await pdf.getPage(1)).getViewport({scale: 1});
+      const st = document.createElement('style'); st.textContent = `@page{size:${first.width / 72}in ${first.height / 72}in;margin:0}`; out.append(st);
+      for (let i = 1; i <= pdf.numPages; i++) {
+        b.textContent = `Page ${i} of ${pdf.numPages}`;
+        const p = await pdf.getPage(i), v = p.getViewport({scale: deck ? 1.6 : 2.5}), c = document.createElement('canvas');
+        c.width = v.width; c.height = v.height;
+        await p.render({canvasContext: c.getContext('2d'), viewport: v, intent: 'print', annotationMode: pdfjsLib.AnnotationMode.ENABLE_STORAGE, printAnnotationStorage: pdf.annotationStorage.print}).promise;
+        const im = new Image(); im.alt = ''; im.src = c.toDataURL('image/jpeg', .92); await im.decode(); out.append(im); c.width = 0;
+      }
+      print();
+    } finally { b.textContent = 'Print'; b.disabled = false; }
+  };
+  try {
+    pdf = await pdfjsLib.getDocument({url, cMapUrl: 'pdfjs/cmaps/', cMapPacked: true, standardFontDataUrl: 'pdfjs/standard_fonts/'}).promise;
+    linkService.setDocument(pdf); viewer.setDocument(pdf);
+  } catch (e) { console.error(e); fail(url); }
+}
+</script></body></html>
