@@ -1,4 +1,5 @@
 # BEAC WISE home page
 
-The public home page shown at https://beacwise.com. The page is `index.html`; pictures are in `img/`.
-Pushing to `main` updates the site.
+https://beacwise.com forwards to the home page in the course platform, https://teachers.beacwise.com/home.
+Keep `img/`: the platform's footer uses `img/logo-white.png` from here.
+Run the workflow in the Actions tab to publish a change.
