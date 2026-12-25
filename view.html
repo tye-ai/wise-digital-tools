@@ -9,7 +9,7 @@ body{margin:0;display:flex;flex-direction:column;font:500 16px/1.4 Montserrat,sy
 header{background:var(--n);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:12px 20px;z-index:2}
 h1{font:italic 800 28px/1 'Barlow Condensed','Arial Narrow',sans-serif;text-transform:uppercase;margin:0;flex:1 1 260px;min-width:0}
 h1 small{display:block;font:500 14px/1.3 Montserrat,system-ui,sans-serif;text-transform:none;color:#bff6f9;margin-top:4px}
-.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bar:first-child{margin-left:auto}.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 button{font:700 15px/1 Montserrat,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;cursor:pointer;border:2px solid #fff;background:transparent;color:#fff}
 .home{display:inline-flex;align-items:center;font:700 15px/1 Montserrat,system-ui,sans-serif;min-height:44px;padding:0 16px;border:2px solid #fff;border-radius:6px;color:#fff;text-decoration:none}.home:focus-visible{outline:3px solid #00d6df;outline-offset:2px}button.go{background:#78ff22;border-color:#78ff22;color:var(--n)}button.z{width:44px;padding:0;font-size:22px}
 button:focus-visible{outline:3px solid #00d6df;outline-offset:2px}button:disabled{opacity:.55;cursor:default}
@@ -21,7 +21,7 @@ main{position:relative;flex:1;min-height:0}#box{position:absolute;inset:0;overfl
 @media print{html,body{height:auto;background:#fff;display:block}header,main{display:none}#print{display:block}#print img{display:block;width:100%;break-after:page;break-inside:avoid}#print img:last-child{break-after:auto}}
 </style></head><body>
 <header><h1><span id="t">Opening file</span><small id="s"></small></h1>
-<div class="bar"><a class="home" href="https://beacwise.com/">WISE home</a><button class="z" id="out" aria-label="Zoom out">−</button><button class="z" id="in" aria-label="Zoom in">+</button><button id="pr" disabled>Print</button><button class="go" id="dl">Download</button></div></header>
+<div class="bar"><a class="home" id="home" href="https://beacwise.com/">WISE home</a><button class="z" id="out" aria-label="Zoom out">−</button><button class="z" id="in" aria-label="Zoom in">+</button><button id="pr" disabled>Print</button><button class="go" id="dl">Download</button></div></header>
 <main><div id="box" tabindex="0"><div class="pdfViewer"></div></div><div id="msg" role="status">Opening the file…</div></main><div id="print"></div>
 <script type="module">
 import * as pdfjsLib from './pdfjs/pdf.min.mjs';
@@ -33,6 +33,12 @@ const UNIT1 = 'unit1/';
 // Address format: view.html#files/Name.pdf, #teacher/Name.pdf or #unit1/l11/Name.pdf, with an optional ~page at the end.
 // Only files on this site can be opened.
 const m = decodeURIComponent(location.hash.slice(1)).match(/^((?:files|teacher|unit1|unit1\/l1[123]|unit1\/l11\/third-party)\/)([\w.&'-]+\.pdf)(?:~(\d+))?$/);
+// Way back: hidden inside a pop-up; a student sheet opened on its own goes back to its lesson page.
+{
+  const h = $('home'), k = m && m[1] !== 'teacher/' && !/Answer-Key|Assessment/.test(m[2]) && m[2].match(/(\d)\.(\d)/), u = m && m[1].match(/l1([123])/);
+  if (self !== top) { h.remove(); if (name === 'lesson') document.querySelector('h1').remove(); }
+  else if (k || u) { h.href = './#lesson-' + (u ? '1-' + u[1] : k[1] + '-' + k[2]); h.textContent = 'Back to lesson'; }
+}
 const SLIDES = {'1.1': 'l11/Unit-1.1---Introduction-to-Budgeting.pptx', '1.2': 'l12/Unit-1.2---Needs-vs.-Wants.pptx'};
 function fail(url) {
   $('msg').hidden = false; $('msg').textContent = 'This file could not be opened here. ';
@@ -49,13 +55,13 @@ function describe(name) {
   return [t, l ? `Lesson ${l[0]}` : ''];
 }
 addEventListener('hashchange', () => location.reload());
-if (!m) { $('t').textContent = 'File not found'; $('dl').hidden = $('pr').hidden = true; fail(); }
+if (!m) { if ($('t')) $('t').textContent = 'File not found'; $('dl').hidden = $('pr').hidden = true; fail(); }
 else {
   const [, folder, name, page] = m;
   const url = folder.startsWith('unit1') ? UNIT1 + folder.slice(6) + name : folder + name;
   const deck = name.match(/^Slides-Lesson-(\d\.\d)/);
   const [title, sub] = describe(name);
-  $('t').textContent = title; $('s').textContent = sub; document.title = title + ' | WISE';
+  if ($('t')) { $('t').textContent = title; $('s').textContent = sub; } document.title = title + ' | WISE';
   const eventBus = new EventBus(), linkService = new PDFLinkService({eventBus, externalLinkTarget: 2});
   const viewer = new PDFViewer({container: $('box'), eventBus, linkService, annotationEditorMode: -1});
   linkService.setViewer(viewer);
