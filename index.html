@@ -21,10 +21,10 @@ h1,h2,h3,h4,p{margin:0}h1,h2,h3{letter-spacing:-.04em;line-height:1.15;font-weig
 main{width:100%;max-width:1060px;margin:0 auto;padding:30px 24px 45px;flex:1}
 .back{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:-12px 0 4px;font-size:13px;font-weight:700;color:var(--blue)}.back:hover{text-decoration:underline}
 .hero{display:grid;grid-template-columns:1fr 210px;gap:22px;align-items:center;background:var(--navy);color:#fff;border-radius:15px;padding:26px}
-.hero .eyebrow{color:#b8f34b}.hero h1{margin:8px 0 12px;font-size:33px}.hero p{color:#dce5f0;font-size:14px;max-width:590px}.hero img{height:160px;width:100%;object-fit:cover;object-position:50% 15%;border-radius:10px}
+.hero .eyebrow{color:#b8f34b}.hero h1{margin:8px 0 12px;font-size:33px}.hero p{color:#dce5f0;font-size:14px;max-width:590px}.hero img{height:160px;width:100%;object-fit:cover;object-position:50% 5%;border-radius:10px}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:20px}
 .card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-top:4px solid var(--uc);border-radius:12px;overflow:hidden;scroll-margin-top:16px}
-.card:hover{border-color:var(--uc)}.card>img{height:135px;width:100%;object-fit:cover;object-position:50% 25%}.card>div{padding:15px;display:flex;flex-direction:column;flex:1}
+.card:hover{border-color:var(--uc)}.card>img{aspect-ratio:8/5;width:100%;object-fit:cover;object-position:50% 0}.card>div{padding:15px;display:flex;flex-direction:column;flex:1}
 .card .eyebrow{color:var(--uc)}.card h3{font-size:17px;line-height:1.2;margin:5px 0}.card p{font-size:13px;margin-bottom:12px}.card .btn{margin-top:auto;width:100%}
 .grid{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(250px,.8fr);gap:18px;margin-top:20px;align-items:start}.stack{display:grid;gap:15px}
 .tool{display:grid;grid-template-columns:1fr 116px;gap:13px;align-items:center;padding:17px;background:#fff2ec;border:1px solid #f0c5b6;border-left:5px solid #c45138;border-radius:12px}
@@ -42,7 +42,7 @@ footer{background:var(--navy);color:#c6d5e8;text-align:center;font-size:13px;pad
 .box header .btn{background:#fff;color:var(--navy)}#frames{flex:1;min-height:0;position:relative}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}iframe[hidden]{display:none}
 @media(max-width:900px){.hero{grid-template-columns:1fr 160px}.grid{grid-template-columns:minmax(0,1.4fr) minmax(210px,.8fr)}}
 @media(max-width:760px){.cards{grid-template-columns:1fr 1fr}}
-@media(max-width:590px){main{padding:18px 12px 30px}.back{margin-top:-8px}.top .in{padding:10px 15px;gap:12px}.top img{width:105px}.hero{grid-template-columns:1fr;padding:20px;gap:14px}.hero h1{font-size:28px}.hero img{height:180px}.grid{grid-template-columns:1fr;gap:12px}.cards{grid-template-columns:1fr}.card>img{height:125px}.tool{grid-template-columns:1fr 92px}.tool img{width:92px;height:92px}#pop{padding:0}.box{border-radius:0}.box header{padding:8px 12px}}
+@media(max-width:590px){main{padding:18px 12px 30px}.back{margin-top:-8px}.top .in{padding:10px 15px;gap:12px}.top img{width:105px}.hero{grid-template-columns:1fr;padding:20px;gap:14px}.hero h1{font-size:28px}.hero img{height:200px}.grid{grid-template-columns:1fr;gap:12px}.cards{grid-template-columns:1fr}.card>img{aspect-ratio:16/9}.tool{grid-template-columns:1fr 92px}.tool img{width:92px;height:92px}#pop{padding:0}.box{border-radius:0}.box header{padding:8px 12px}}
 </style></head><body>
 <header class="top"><div class="in"><a href="#home" aria-label="All student activities"><img src="home/logo-white.png" alt="WISE Financial Literacy"></a><span>Student activities</span><a class="nav" id="all" href="#home"></a></div></header>
 <main id="main"></main>
